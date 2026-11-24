@@ -1,0 +1,6 @@
+# Dependensi Projek Akhir Kalkulus Dasar: Optimasi Biaya & Keuntungan
+sympy>=1.13.0
+numpy>=1.25.0
+scipy>=1.14.0
+matplotlib>=3.9.0
+flask>=3.0.0

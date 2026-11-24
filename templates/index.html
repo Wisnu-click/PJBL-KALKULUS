@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Optimasi Biaya & Keuntungan Produksi - Kalkulus Dasar</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- MathJax for rendering Calculus LaTeX formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #212529;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 2.5rem 1rem;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .card-custom {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.5rem;
+            background: white;
+        }
+        .card-header-custom {
+            background-color: #fff;
+            border-bottom: 2px solid #e9ecef;
+            font-weight: 600;
+            padding: 1rem 1.25rem;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        .step-badge {
+            display: inline-block;
+            background-color: #0d6efd;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+        .metric-box {
+            padding: 1.2rem;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+            margin-bottom: 1rem;
+        }
+        .metric-title {
+            font-size: 0.85rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .metric-value {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        .graph-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Banner -->
+    <div class="header-section text-center">
+        <div class="container">
+            <span class="badge bg-warning text-dark mb-2 px-3 py-2">Projek Akhir Mata Kuliah Kalkulus Dasar</span>
+            <h1 class="display-6 fw-bold">Optimasi Biaya & Keuntungan Produksi</h1>
+            <p class="lead mb-0">Implementasi Aplikasi Web Dinamis Menggunakan Uji Turunan Pertama dan Kedua</p>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row">
+            <!-- Kolom Kiri: Form Input Dinamis -->
+            <div class="col-lg-5 mb-4">
+                <div class="card card-custom">
+                    <div class="card-header card-header-custom">
+                        <span class="step-badge">INPUT</span> Parameter Fungsi Dinamis
+                    </div>
+                    <div class="card-body">
+                        <!-- Alert Pesan Error jika input tidak valid -->
+                        {% if error %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Peringatan:</strong> {{ error }}
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" action="/">
+                            <div class="mb-3">
+                                <label for="p_input" class="form-label fw-bold">
+                                    Fungsi Harga Jual per Unit \( p(x) \)
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="p_input" name="p_input" 
+                                       value="{{ p_val }}" placeholder="Contoh: 1000 - 2*x" required>
+                                <div class="form-text">Variabel \( x \) melambangkan jumlah unit barang yang diproduksi.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="C_input" class="form-label fw-bold">
+                                    Fungsi Total Biaya Produksi \( C(x) \)
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="C_input" name="C_input" 
+                                       value="{{ C_val }}" placeholder="Contoh: x^2 + 100*x + 5000" required>
+                                <div class="form-text">Pastikan ordo fungsi keuntungan \( \pi(x) \) adalah kuadrat (ordo 2) atau diatasnya.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">
+                                🚀 Hitung & Optimasi Kalkulus
+                            </button>
+                        </form>
+
+                        <hr class="my-4">
+
+                        <!-- Tombol Preset Cepat Kasus Studi -->
+                        <h6 class="fw-bold text-muted mb-2">Preset Contoh Kasus Studi Kalkulus:</h6>
+                        <div class="d-grid gap-2">
+                            {% for k, kasus in contoh_kasus.items() %}
+                            <button type="button" class="btn btn-outline-secondary btn-sm text-start" 
+                                    onclick="isiPreset('{{ kasus.p_str }}', '{{ kasus.C_str }}')">
+                                <strong>[{{ k }}] {{ kasus.nama }}</strong><br>
+                                <small class="text-muted">\( p(x) = {{ kasus.p_str }} \), \( C(x) = {{ kasus.C_str }} \)</small>
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informasi Teori Singkat -->
+                <div class="card card-custom">
+                    <div class="card-header card-header-custom">
+                        📖 Landasan Teori Kalkulus
+                    </div>
+                    <div class="card-body">
+                        <ul class="mb-0 ps-3">
+                            <li><strong>Pendapatan:</strong> \( R(x) = p(x) \cdot x \)</li>
+                            <li><strong>Keuntungan:</strong> \( \pi(x) = R(x) - C(x) \)</li>
+                            <li><strong>Syarat Maksimum (Turunan 1):</strong> \( \frac{d\pi}{dx} = 0 \)</li>
+                            <li><strong>Uji Turunan 2 (\( \frac{d^2\pi}{dx^2} \)):</strong>
+                                <ul>
+                                    <li>\( \frac{d^2\pi}{dx^2} < 0 \implies \) <strong>Maksimum</strong></li>
+                                    <li>\( \frac{d^2\pi}{dx^2} > 0 \implies \) <strong>Minimum</strong></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Hasil Komputasi Kalkulus Lengkap -->
+            <div class="col-lg-7">
+                {% if hasil and hasil.status == 'success' %}
+                <!-- Ringkasan Nilai Optimal -->
+                {% set opt = hasil.hasil_optimal %}
+                {% if opt %}
+                <div class="card card-custom border-success" style="border-left: 5px solid #198754 !important;">
+                    <div class="card-header-custom text-success fw-bold d-flex justify-content-between align-items-center">
+                        <span>🏆 REKOMENDASI PRODUKSI OPTIMAL</span>
+                        <span class="badge bg-success">Keuntungan Maksimal Terbukti</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="metric-box">
+                                    <div class="metric-title">Tingkat Produksi Optimal (\( x^* \))</div>
+                                    <div class="metric-value">{{ opt.x_exact }} unit</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="metric-box" style="border-left-color: #198754;">
+                                    <div class="metric-title">Keuntungan Maksimal (\( \pi^* \))</div>
+                                    <div class="metric-value text-success">Rp {{ "{:,.2f}".format(opt.keuntungan_maksimal) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="metric-box">
+                                    <div class="metric-title">Harga Jual per Unit</div>
+                                    <div class="metric-value" style="font-size: 1.1rem;">Rp {{ "{:,.2f}".format(opt.harga_per_unit) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="metric-box">
+                                    <div class="metric-title">Total Pendapatan \( R(x^*) \)</div>
+                                    <div class="metric-value" style="font-size: 1.1rem;">Rp {{ "{:,.2f}".format(opt.total_pendapatan) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="metric-box">
+                                    <div class="metric-title">Total Biaya \( C(x^*) \)</div>
+                                    <div class="metric-value" style="font-size: 1.1rem;">Rp {{ "{:,.2f}".format(opt.total_biaya) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Visualisasi Grafik -->
+                {% if hasil.grafik_base64 %}
+                <div class="card card-custom">
+                    <div class="card-header card-header-custom">
+                        📈 Visualisasi Kurva Kalkulus
+                    </div>
+                    <div class="card-body text-center graph-container">
+                        <img src="{{ hasil.grafik_base64 }}" alt="Kurva Optimasi Kalkulus" class="img-fluid">
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Tahapan Kalkulus Terstruktur -->
+                <div class="card card-custom">
+                    <div class="card-header card-header-custom">
+                        📝 Tahapan Perhitungan Kalkulus
+                    </div>
+                    <div class="card-body">
+                        <!-- Tahap 1: Formulasi -->
+                        <h6 class="fw-bold text-primary">1. Formulasi Fungsi</h6>
+                        <table class="table table-bordered table-sm mb-4">
+                            <tbody>
+                                <tr>
+                                    <td width="35%"><strong>Harga Jual \( p(x) \)</strong></td>
+                                    <td>\( p(x) = {{ hasil.formulasi.p_latex }} \)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Biaya \( C(x) \)</strong></td>
+                                    <td>\( C(x) = {{ hasil.formulasi.C_latex }} \)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Pendapatan \( R(x) = p(x) \cdot x \)</strong></td>
+                                    <td>\( R(x) = {{ hasil.formulasi.R_latex }} \)</td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td><strong>Keuntungan \( \pi(x) = R(x) - C(x) \)</strong></td>
+                                    <td><strong>\( \pi(x) = {{ hasil.formulasi.pi_latex }} \)</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ordo Fungsi \( \pi(x) \)</strong></td>
+                                    <td><span class="badge bg-info text-dark">Ordo {{ hasil.ordo.derajat }}</span> (Memenuhi syarat ordo &ge; 2)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Tahap 2: Turunan Pertama -->
+                        <h6 class="fw-bold text-primary">2. Syarat Keuntungan Maksimum (Turunan Pertama = 0)</h6>
+                        <p class="mb-2">Mencari titik kritis stasioner:</p>
+                        <div class="p-2 bg-light border rounded mb-3">
+                            \[ \frac{d\pi}{dx} = \pi'(x) = {{ hasil.turunan_pertama.latex }} \]
+                            \[ {{ hasil.turunan_pertama.latex }} = 0 \]
+                            <strong>Titik Kritis yang Diperoleh:</strong> 
+                            {% for tk in hasil.turunan_pertama.titik_kritis %}
+                                <span class="badge bg-primary">x = {{ tk }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Tahap 3: Uji Turunan Kedua -->
+                        <h6 class="fw-bold text-primary">3. Uji Turunan Kedua (\( \frac{d^2\pi}{dx^2} \))</h6>
+                        <p class="mb-2">Fungsi turunan kedua:</p>
+                        <div class="p-2 bg-light border rounded mb-3">
+                            \[ \frac{d^2\pi}{dx^2} = \pi''(x) = {{ hasil.turunan_kedua.latex }} \]
+                        </div>
+
+                        <table class="table table-striped table-hover table-sm">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Titik Kritis (x)</th>
+                                    <th>Nilai \( \pi''(x) \)</th>
+                                    <th>Hasil Uji</th>
+                                    <th>Kategori</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ev in hasil.turunan_kedua.evaluasi_titik %}
+                                <tr>
+                                    <td><strong>{{ ev.titik_kritis_str }} unit</strong></td>
+                                    <td>{{ "{:,.4f}".format(ev.turunan_kedua_val) }}</td>
+                                    <td>
+                                        {% if ev.turunan_kedua_val < 0 %}
+                                            <span class="text-success fw-bold">&lt; 0 (Cekung ke Bawah)</span>
+                                        {% elif ev.turunan_kedua_val > 0 %}
+                                            <span class="text-danger fw-bold">&gt; 0 (Cekung ke Atas)</span>
+                                        {% else %}
+                                            <span>= 0 (Titik Belok)</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if 'MAKSIMAL' in ev.kategori %}
+                                            <span class="badge bg-success">{{ ev.kategori }}</span>
+                                        {% elif 'MINIMAL' in ev.kategori %}
+                                            <span class="badge bg-danger">{{ ev.kategori }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ ev.kategori }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Pengisian Preset -->
+    <script>
+        function isiPreset(pVal, cVal) {
+            document.getElementById('p_input').value = pVal;
+            document.getElementById('C_input').value = cVal;
+        }
+    </script>
+</body>
+</html>
