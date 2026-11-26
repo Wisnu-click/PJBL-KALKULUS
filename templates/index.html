@@ -3,323 +3,536 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Optimasi Biaya & Keuntungan Produksi - Kalkulus Dasar</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- MathJax for rendering Calculus LaTeX formulas -->
+    <title>Optimasi Produksi : Kalkulus Dasar</title>
+    <!-- MathJax for mathematical notation -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <style>
+        :root {
+            --bg-page: #fbfbfb;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f4f4f5;
+            --border: #e4e4e7;
+            --border-dark: #27272a;
+            --text-main: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --accent: #18181b;
+            --accent-hover: #27272a;
+            --success-text: #166534;
+            --danger-text: #991b1b;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            background-color: #f4f6f9;
-            color: #212529;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 2.5rem 1.25rem;
+            -webkit-font-smoothing: antialiased;
         }
-        .header-section {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            color: white;
-            padding: 2.5rem 1rem;
-            border-radius: 0 0 20px 20px;
+
+        .wrapper {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        /* Minimalist Header */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
             margin-bottom: 2rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
-        .card-custom {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-            margin-bottom: 1.5rem;
-            background: white;
-        }
-        .card-header-custom {
-            background-color: #fff;
-            border-bottom: 2px solid #e9ecef;
+
+        .header-meta {
+            font-size: 0.8rem;
             font-weight: 600;
-            padding: 1rem 1.25rem;
-            border-radius: 12px 12px 0 0 !important;
-        }
-        .step-badge {
-            display: inline-block;
-            background-color: #0d6efd;
-            color: white;
-            padding: 0.2rem 0.6rem;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            margin-right: 0.5rem;
-        }
-        .metric-box {
-            padding: 1.2rem;
-            border-radius: 10px;
-            background-color: #f8f9fa;
-            border-left: 4px solid #0d6efd;
-            margin-bottom: 1rem;
-        }
-        .metric-title {
-            font-size: 0.85rem;
-            color: #6c757d;
             text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+
+        .header-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* Grid Workspace */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (min-width: 860px) {
+            .workspace-grid {
+                grid-template-columns: 360px 1fr;
+            }
+        }
+
+        /* Panel Styling */
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-heading {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Form Controls */
+        .field-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
             font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
         }
-        .metric-value {
-            font-size: 1.35rem;
-            font-weight: bold;
-            color: #1e3c72;
+
+        .input-text {
+            width: 100%;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.65rem 0.85rem;
+            min-height: 42px;
+            transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .graph-container img {
-            max-width: 100%;
+
+        .input-text:focus {
+            outline: 2px solid var(--border-dark);
+            outline-offset: 1px;
+            border-color: var(--border-dark);
+        }
+
+        .field-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        .btn-action {
+            display: block;
+            width: 100%;
+            background: var(--accent);
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            cursor: pointer;
+            min-height: 44px;
+            transition: background 0.15s;
+        }
+
+        .btn-action:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-outline {
+            display: block;
+            width: 100%;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            text-align: center;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        /* Error Notice */
+        .notice-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: var(--danger-text);
+            padding: 0.85rem 1rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Metrics Readout */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 600px) {
+            .metrics-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .metric-cell {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.85rem 1rem;
+        }
+
+        .metric-cell.featured {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .metric-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-data {
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .metric-data.success {
+            color: var(--success-text);
+        }
+
+        /* Math Section */
+        .math-block {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.85rem 1rem;
+            margin: 0.75rem 0 1.25rem 0;
+            overflow-x: auto;
+        }
+
+        .sub-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Minimalist Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.25rem 0;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 0.5rem 0.75rem;
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 0.6rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Plot Image */
+        .plot-container {
+            margin-top: 0.75rem;
+        }
+
+        .plot-image {
+            display: block;
+            width: 100%;
             height: auto;
-            border-radius: 8px;
-            border: 1px solid #dee2e6;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        /* Reference Rules */
+        .reference-list {
+            list-style: none;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .reference-list li {
+            padding: 0.35rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .reference-list li:last-child {
+            border-bottom: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- Header Banner -->
-    <div class="header-section text-center">
-        <div class="container">
-            <span class="badge bg-warning text-dark mb-2 px-3 py-2">Projek Akhir Mata Kuliah Kalkulus Dasar</span>
-            <h1 class="display-6 fw-bold">Optimasi Biaya & Keuntungan Produksi</h1>
-            <p class="lead mb-0">Implementasi Aplikasi Web Dinamis Menggunakan Uji Turunan Pertama dan Kedua</p>
-        </div>
-    </div>
+    <div class="wrapper">
+        <!-- Header Minimalis -->
+        <header>
+            <div class="header-meta">Kalkulus Dasar : Optimasi Fungsi Ekonomi</div>
+            <h1>Optimasi Biaya &amp; Keuntungan Produksi</h1>
+            <p class="header-subtitle">
+                Penentuan tingkat kuantitas produksi optimal pemaksimal laba menggunakan uji turunan pertama dan kedua.
+            </p>
+        </header>
 
-    <div class="container pb-5">
-        <div class="row">
-            <!-- Kolom Kiri: Form Input Dinamis -->
-            <div class="col-lg-5 mb-4">
-                <div class="card card-custom">
-                    <div class="card-header card-header-custom">
-                        <span class="step-badge">INPUT</span> Parameter Fungsi Dinamis
+        <div class="workspace-grid">
+            <!-- Kolom Input Parameter -->
+            <div>
+                <section class="panel">
+                    <div class="panel-heading">
+                        <span>Parameter Model</span>
                     </div>
-                    <div class="card-body">
-                        <!-- Alert Pesan Error jika input tidak valid -->
-                        {% if error %}
-                        <div class="alert alert-danger" role="alert">
-                            <strong>Peringatan:</strong> {{ error }}
+
+                    {% if error %}
+                    <div class="notice-error" role="alert">
+                        <strong>Perhatian:</strong> {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="/">
+                        <div class="field-group">
+                            <label for="p_input">Harga Jual per Unit : p(x)</label>
+                            <input type="text" class="input-text" id="p_input" name="p_input" 
+                                   value="{{ p_val }}" placeholder="Contoh: 1000 - 2*x" required>
+                            <div class="field-note">Variabel x melambangkan jumlah unit produksi.</div>
                         </div>
-                        {% endif %}
 
-                        <form method="POST" action="/">
-                            <div class="mb-3">
-                                <label for="p_input" class="form-label fw-bold">
-                                    Fungsi Harga Jual per Unit \( p(x) \)
-                                </label>
-                                <input type="text" class="form-control form-control-lg" id="p_input" name="p_input" 
-                                       value="{{ p_val }}" placeholder="Contoh: 1000 - 2*x" required>
-                                <div class="form-text">Variabel \( x \) melambangkan jumlah unit barang yang diproduksi.</div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="C_input" class="form-label fw-bold">
-                                    Fungsi Total Biaya Produksi \( C(x) \)
-                                </label>
-                                <input type="text" class="form-control form-control-lg" id="C_input" name="C_input" 
-                                       value="{{ C_val }}" placeholder="Contoh: x^2 + 100*x + 5000" required>
-                                <div class="form-text">Pastikan ordo fungsi keuntungan \( \pi(x) \) adalah kuadrat (ordo 2) atau diatasnya.</div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">
-                                🚀 Hitung & Optimasi Kalkulus
-                            </button>
-                        </form>
-
-                        <hr class="my-4">
-
-                        <!-- Tombol Preset Cepat Kasus Studi -->
-                        <h6 class="fw-bold text-muted mb-2">Preset Contoh Kasus Studi Kalkulus:</h6>
-                        <div class="d-grid gap-2">
-                            {% for k, kasus in contoh_kasus.items() %}
-                            <button type="button" class="btn btn-outline-secondary btn-sm text-start" 
-                                    onclick="isiPreset('{{ kasus.p_str }}', '{{ kasus.C_str }}')">
-                                <strong>[{{ k }}] {{ kasus.nama }}</strong><br>
-                                <small class="text-muted">\( p(x) = {{ kasus.p_str }} \), \( C(x) = {{ kasus.C_str }} \)</small>
-                            </button>
-                            {% endfor %}
+                        <div class="field-group">
+                            <label for="C_input">Total Biaya Produksi : C(x)</label>
+                            <input type="text" class="input-text" id="C_input" name="C_input" 
+                                   value="{{ C_val }}" placeholder="Contoh: x^2 + 100*x + 5000" required>
+                            <div class="field-note">Derajat ordo keuntungan π(x) harus minimal dua (kuadrat).</div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Informasi Teori Singkat -->
-                <div class="card card-custom">
-                    <div class="card-header card-header-custom">
-                        📖 Landasan Teori Kalkulus
+                        <button type="submit" class="btn-action">
+                            Hitung Optimasi
+                        </button>
+
+                        <button type="button" class="btn-outline" onclick="isiNilaiDefault()">
+                            Gunakan Fungsi Bawaan
+                        </button>
+                    </form>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <span>Formulasi Ringkas</span>
                     </div>
-                    <div class="card-body">
-                        <ul class="mb-0 ps-3">
-                            <li><strong>Pendapatan:</strong> \( R(x) = p(x) \cdot x \)</li>
-                            <li><strong>Keuntungan:</strong> \( \pi(x) = R(x) - C(x) \)</li>
-                            <li><strong>Syarat Maksimum (Turunan 1):</strong> \( \frac{d\pi}{dx} = 0 \)</li>
-                            <li><strong>Uji Turunan 2 (\( \frac{d^2\pi}{dx^2} \)):</strong>
-                                <ul>
-                                    <li>\( \frac{d^2\pi}{dx^2} < 0 \implies \) <strong>Maksimum</strong></li>
-                                    <li>\( \frac{d^2\pi}{dx^2} > 0 \implies \) <strong>Minimum</strong></li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                    <ul class="reference-list">
+                        <li><strong>Pendapatan:</strong> \( R(x) = p(x) \cdot x \)</li>
+                        <li><strong>Keuntungan:</strong> \( \pi(x) = R(x) - C(x) \)</li>
+                        <li><strong>Stasioner:</strong> \( \frac{d\pi}{dx} = 0 \)</li>
+                        <li><strong>Uji Maksimum:</strong> \( \frac{d^2\pi}{dx^2} &lt; 0 \)</li>
+                        <li><strong>Uji Minimum:</strong> \( \frac{d^2\pi}{dx^2} &gt; 0 \)</li>
+                    </ul>
+                </section>
             </div>
 
-            <!-- Kolom Kanan: Hasil Komputasi Kalkulus Lengkap -->
-            <div class="col-lg-7">
+            <!-- Kolom Hasil Analisis Kalkulus -->
+            <div>
                 {% if hasil and hasil.status == 'success' %}
-                <!-- Ringkasan Nilai Optimal -->
-                {% set opt = hasil.hasil_optimal %}
-                {% if opt %}
-                <div class="card card-custom border-success" style="border-left: 5px solid #198754 !important;">
-                    <div class="card-header-custom text-success fw-bold d-flex justify-content-between align-items-center">
-                        <span>🏆 REKOMENDASI PRODUKSI OPTIMAL</span>
-                        <span class="badge bg-success">Keuntungan Maksimal Terbukti</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="metric-box">
-                                    <div class="metric-title">Tingkat Produksi Optimal (\( x^* \))</div>
-                                    <div class="metric-value">{{ opt.x_exact }} unit</div>
-                                </div>
+                    {% set opt = hasil.hasil_optimal %}
+                    {% if opt %}
+                    <!-- Metrik Kunci -->
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <span>Hasil Optimasi Eksekutif</span>
+                            <span style="font-size: 0.75rem; color: var(--success-text); font-weight: 600;">Terbukti Maksimum</span>
+                        </div>
+
+                        <div class="metrics-grid">
+                            <div class="metric-cell featured">
+                                <div class="metric-label">Unit Optimal (x*)</div>
+                                <div class="metric-data">{{ opt.x_exact }} unit</div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="metric-box" style="border-left-color: #198754;">
-                                    <div class="metric-title">Keuntungan Maksimal (\( \pi^* \))</div>
-                                    <div class="metric-value text-success">Rp {{ "{:,.2f}".format(opt.keuntungan_maksimal) }}</div>
-                                </div>
+                            <div class="metric-cell featured">
+                                <div class="metric-label">Laba Maksimal (π*)</div>
+                                <div class="metric-data success">Rp {{ "{:,.2f}".format(opt.keuntungan_maksimal) }}</div>
                             </div>
-                            <div class="col-md-4">
-                                <div class="metric-box">
-                                    <div class="metric-title">Harga Jual per Unit</div>
-                                    <div class="metric-value" style="font-size: 1.1rem;">Rp {{ "{:,.2f}".format(opt.harga_per_unit) }}</div>
-                                </div>
+                            <div class="metric-cell">
+                                <div class="metric-label">Harga per Unit</div>
+                                <div class="metric-data">Rp {{ "{:,.2f}".format(opt.harga_per_unit) }}</div>
                             </div>
-                            <div class="col-md-4">
-                                <div class="metric-box">
-                                    <div class="metric-title">Total Pendapatan \( R(x^*) \)</div>
-                                    <div class="metric-value" style="font-size: 1.1rem;">Rp {{ "{:,.2f}".format(opt.total_pendapatan) }}</div>
-                                </div>
+                            <div class="metric-cell">
+                                <div class="metric-label">Pendapatan Total</div>
+                                <div class="metric-data">Rp {{ "{:,.2f}".format(opt.total_pendapatan) }}</div>
                             </div>
-                            <div class="col-md-4">
-                                <div class="metric-box">
-                                    <div class="metric-title">Total Biaya \( C(x^*) \)</div>
-                                    <div class="metric-value" style="font-size: 1.1rem;">Rp {{ "{:,.2f}".format(opt.total_biaya) }}</div>
-                                </div>
+                            <div class="metric-cell">
+                                <div class="metric-label">Biaya Total</div>
+                                <div class="metric-data">Rp {{ "{:,.2f}".format(opt.total_biaya) }}</div>
+                            </div>
+                            <div class="metric-cell">
+                                <div class="metric-label">Nilai Turunan Kedua</div>
+                                <div class="metric-data">{{ "{:,.2f}".format(opt.turunan_kedua) }}</div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                {% endif %}
+                    </section>
+                    {% endif %}
 
-                <!-- Visualisasi Grafik -->
-                {% if hasil.grafik_base64 %}
-                <div class="card card-custom">
-                    <div class="card-header card-header-custom">
-                        📈 Visualisasi Kurva Kalkulus
-                    </div>
-                    <div class="card-body text-center graph-container">
-                        <img src="{{ hasil.grafik_base64 }}" alt="Kurva Optimasi Kalkulus" class="img-fluid">
-                    </div>
-                </div>
-                {% endif %}
+                    <!-- Kurva Grafik -->
+                    {% if hasil.grafik_base64 %}
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <span>Grafik Fungsi Ekonomi</span>
+                        </div>
+                        <div class="plot-container">
+                            <img src="{{ hasil.grafik_base64 }}" alt="Kurva Pendapatan, Biaya, dan Keuntungan" class="plot-image">
+                        </div>
+                    </section>
+                    {% endif %}
 
-                <!-- Tahapan Kalkulus Terstruktur -->
-                <div class="card card-custom">
-                    <div class="card-header card-header-custom">
-                        📝 Tahapan Perhitungan Kalkulus
-                    </div>
-                    <div class="card-body">
-                        <!-- Tahap 1: Formulasi -->
-                        <h6 class="fw-bold text-primary">1. Formulasi Fungsi</h6>
-                        <table class="table table-bordered table-sm mb-4">
+                    <!-- Langkah Analisis Simbolik -->
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <span>Langkah Perhitungan Kalkulus</span>
+                        </div>
+
+                        <div class="sub-title">1. Formulasi Fungsi</div>
+                        <table class="data-table">
                             <tbody>
                                 <tr>
-                                    <td width="35%"><strong>Harga Jual \( p(x) \)</strong></td>
+                                    <td style="width: 35%; font-weight: 600;">Harga per Unit : p(x)</td>
                                     <td>\( p(x) = {{ hasil.formulasi.p_latex }} \)</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Total Biaya \( C(x) \)</strong></td>
+                                    <td style="font-weight: 600;">Biaya Total : C(x)</td>
                                     <td>\( C(x) = {{ hasil.formulasi.C_latex }} \)</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Pendapatan \( R(x) = p(x) \cdot x \)</strong></td>
+                                    <td style="font-weight: 600;">Pendapatan Total : R(x)</td>
                                     <td>\( R(x) = {{ hasil.formulasi.R_latex }} \)</td>
                                 </tr>
-                                <tr class="table-light">
-                                    <td><strong>Keuntungan \( \pi(x) = R(x) - C(x) \)</strong></td>
+                                <tr>
+                                    <td style="font-weight: 600;">Keuntungan Total : π(x)</td>
                                     <td><strong>\( \pi(x) = {{ hasil.formulasi.pi_latex }} \)</strong></td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Ordo Fungsi \( \pi(x) \)</strong></td>
-                                    <td><span class="badge bg-info text-dark">Ordo {{ hasil.ordo.derajat }}</span> (Memenuhi syarat ordo &ge; 2)</td>
+                                    <td style="font-weight: 600;">Derajat Ordo Polinomial</td>
+                                    <td>Ordo {{ hasil.ordo.derajat }} (Syarat ordo &ge; 2 terpenuhi)</td>
                                 </tr>
                             </tbody>
                         </table>
 
-                        <!-- Tahap 2: Turunan Pertama -->
-                        <h6 class="fw-bold text-primary">2. Syarat Keuntungan Maksimum (Turunan Pertama = 0)</h6>
-                        <p class="mb-2">Mencari titik kritis stasioner:</p>
-                        <div class="p-2 bg-light border rounded mb-3">
-                            \[ \frac{d\pi}{dx} = \pi'(x) = {{ hasil.turunan_pertama.latex }} \]
+                        <div class="sub-title">2. Syarat Stasioner (Turunan Pertama = 0)</div>
+                        <div class="math-block">
+                            \[ \pi'(x) = \frac{d\pi}{dx} = {{ hasil.turunan_pertama.latex }} \]
                             \[ {{ hasil.turunan_pertama.latex }} = 0 \]
-                            <strong>Titik Kritis yang Diperoleh:</strong> 
-                            {% for tk in hasil.turunan_pertama.titik_kritis %}
-                                <span class="badge bg-primary">x = {{ tk }}</span>
-                            {% endfor %}
+                            <div style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-secondary);">
+                                Akar titik kritis: 
+                                {% for tk in hasil.turunan_pertama.titik_kritis %}
+                                    <strong style="color: var(--text-main);">x = {{ tk }} unit</strong>{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </div>
                         </div>
 
-                        <!-- Tahap 3: Uji Turunan Kedua -->
-                        <h6 class="fw-bold text-primary">3. Uji Turunan Kedua (\( \frac{d^2\pi}{dx^2} \))</h6>
-                        <p class="mb-2">Fungsi turunan kedua:</p>
-                        <div class="p-2 bg-light border rounded mb-3">
-                            \[ \frac{d^2\pi}{dx^2} = \pi''(x) = {{ hasil.turunan_kedua.latex }} \]
+                        <div class="sub-title">3. Uji Turunan Kedua</div>
+                        <div class="math-block">
+                            \[ \pi''(x) = \frac{d^2\pi}{dx^2} = {{ hasil.turunan_kedua.latex }} \]
                         </div>
 
-                        <table class="table table-striped table-hover table-sm">
-                            <thead class="table-dark">
+                        <table class="data-table">
+                            <thead>
                                 <tr>
                                     <th>Titik Kritis (x)</th>
                                     <th>Nilai \( \pi''(x) \)</th>
-                                    <th>Hasil Uji</th>
-                                    <th>Kategori</th>
+                                    <th>Tanda Kelengkungan</th>
+                                    <th>Klasifikasi Titik</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for ev in hasil.turunan_kedua.evaluasi_titik %}
                                 <tr>
                                     <td><strong>{{ ev.titik_kritis_str }} unit</strong></td>
-                                    <td>{{ "{:,.4f}".format(ev.turunan_kedua_val) }}</td>
+                                    <td style="font-family: var(--font-mono);">{{ "{:,.4f}".format(ev.turunan_kedua_val) }}</td>
                                     <td>
                                         {% if ev.turunan_kedua_val < 0 %}
-                                            <span class="text-success fw-bold">&lt; 0 (Cekung ke Bawah)</span>
+                                            &lt; 0 (Cekung ke Bawah)
                                         {% elif ev.turunan_kedua_val > 0 %}
-                                            <span class="text-danger fw-bold">&gt; 0 (Cekung ke Atas)</span>
+                                            &gt; 0 (Cekung ke Atas)
                                         {% else %}
-                                            <span>= 0 (Titik Belok)</span>
+                                            = 0 (Titik Belok)
                                         {% endif %}
                                     </td>
                                     <td>
-                                        {% if 'MAKSIMAL' in ev.kategori %}
-                                            <span class="badge bg-success">{{ ev.kategori }}</span>
-                                        {% elif 'MINIMAL' in ev.kategori %}
-                                            <span class="badge bg-danger">{{ ev.kategori }}</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">{{ ev.kategori }}</span>
-                                        {% endif %}
+                                        <strong>{{ ev.kategori }}</strong>
                                     </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
-                    </div>
-                </div>
+                    </section>
                 {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- Script Pengisian Preset -->
     <script>
-        function isiPreset(pVal, cVal) {
-            document.getElementById('p_input').value = pVal;
-            document.getElementById('C_input').value = cVal;
+        function isiNilaiDefault() {
+            document.getElementById('p_input').value = '1000 - 2*x';
+            document.getElementById('C_input').value = 'x**2 + 100*x + 5000';
+            document.getElementById('p_input').focus();
         }
     </script>
 </body>

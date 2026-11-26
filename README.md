@@ -233,10 +233,9 @@ python kode.py
 ```
 
 Pilih opsi menu:
-* **[1]**: Menjalankan kalkulus untuk fungsi default yang terdefinisi di `fungsi.py`.
-* **[2]**: Mengetikkan rumus $p(x)$ dan $C(x)$ secara langsung dari terminal.
-* **[3]**: Memilih contoh kasus studi kalkulus (Ordo 2 dan Ordo 3).
-* **[4]**: Keluar dari program.
+* **[1]**: Menjalankan kalkulus untuk fungsi default dari `fungsi.py` (otomatis cetak dan membuka jendela grafik kurva).
+* **[2]**: Mengetikkan rumus dinamis $p(x)$ dan $C(x)$ secara mandiri (otomatis cetak dan membuka jendela grafik kurva).
+* **[3]**: Keluar dari program.
 
 ---
 

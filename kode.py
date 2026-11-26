@@ -8,7 +8,8 @@ File ini bertindak sebagai Calculus Engine yang DINAMIS:
    melalui fungsi `hitung_optimasi(p_input, C_input)`.
 2. Menghasilkan output terstruktur (Dictionary / JSON ready) lengkap dengan
    langkah matematis, format LaTeX, verifikasi turunan kedua, dan data grafik web.
-3. Dapat juga dijalankan langsung melalui terminal CLI (python kode.py).
+3. Otomatis menyimpan dan menampilkan grafik hasil kalkulus pada Menu 1 dan Menu 2.
+4. Menu 3 telah dihapus sehingga CLI fokus pada fungsi default dan input dinamis mandiri.
 =============================================================================
 """
 
@@ -27,7 +28,6 @@ from fungsi import (
     ModelFungsiDinamis,
     validasi_ordo_keuntungan,
     parse_ke_simbolik,
-    CONTOH_KASUS,
     atur_fungsi_global
 )
 
@@ -43,20 +43,20 @@ def format_rupiah(nilai):
         return str(nilai)
 
 
-def buat_grafik_base64(R_expr, C_expr, pi_expr, evaluasi_titik, optimum):
+def buat_dan_simpan_grafik(R_expr, C_expr, pi_expr, evaluasi_titik, optimum, simpan_file=True):
     """
-    Menghasilkan gambar kurva grafik kalkulus dalam format Base64 PNG.
-    Sangat cocok untuk website karena bisa langsung disisipkan ke tag <img>:
-    <img src="data:image/png;base64,...">
+    Menghasilkan kurva grafik kalkulus:
+    1. Menyimpan gambar ke file 'grafik_optimasi.png' di disk.
+    2. Menghasilkan string Base64 PNG untuk kebutuhan render web.
     """
     try:
         import matplotlib
-        matplotlib.use('Agg')  # Mode headless: aman untuk server web tanpa display desktop
+        matplotlib.use('Agg')  # Mode headless: aman untuk terminal & web server
         import matplotlib.pyplot as plt
 
         x_opt = optimum["x"] if optimum else 50
         x_max_plot = max(x_opt * 1.8, 40)
-        x_vals = np.linspace(0, x_max_plot, 300)
+        x_vals = np.linspace(0, x_max_plot, 350)
 
         r_func = sp.lambdify(x, R_expr, 'numpy')
         c_func = sp.lambdify(x, C_expr, 'numpy')
@@ -66,10 +66,10 @@ def buat_grafik_base64(R_expr, C_expr, pi_expr, evaluasi_titik, optimum):
         c_vals = c_func(x_vals)
         pi_vals = pi_func(x_vals)
 
-        fig, ax = plt.subplots(figsize=(9, 5), dpi=120)
+        fig, ax = plt.subplots(figsize=(9.5, 5.5), dpi=130)
         ax.plot(x_vals, r_vals, label='R(x) Total Pendapatan', color='#0d6efd', linewidth=2.2)
         ax.plot(x_vals, c_vals, label='C(x) Total Biaya', color='#dc3545', linewidth=2.2, linestyle='--')
-        ax.plot(x_vals, pi_vals, label='π(x) Total Keuntungan', color='#198754', linewidth=2.5)
+        ax.plot(x_vals, pi_vals, label='π(x) Total Keuntungan', color='#198754', linewidth=2.6)
 
         ax.axhline(0, color='gray', linestyle=':', linewidth=1)
 
@@ -78,10 +78,10 @@ def buat_grafik_base64(R_expr, C_expr, pi_expr, evaluasi_titik, optimum):
             pi_k = item["pi_val"]
             if 0 <= x_k <= x_max_plot:
                 if "MAKSIMAL" in item["kategori"]:
-                    ax.scatter([x_k], [pi_k], color='#ffc107', edgecolor='#000', s=160, zorder=5, marker='*')
+                    ax.scatter([x_k], [pi_k], color='#ffc107', edgecolor='#000', s=170, zorder=5, marker='*')
                     ax.axvline(x_k, color='#198754', linestyle=':', alpha=0.7)
                     ax.annotate(
-                        f"Maksimum:\nx={x_k:.1f}\nπ=Rp {format_rupiah(pi_k)}",
+                        f"Keuntungan Maksimal:\nx={x_k:.1f} unit\nπ=Rp {format_rupiah(pi_k)}",
                         xy=(x_k, pi_k),
                         xytext=(x_k, pi_k + (abs(pi_k) * 0.18 if pi_k != 0 else 1000)),
                         arrowprops=dict(facecolor='black', shrink=0.08, width=1, headwidth=5),
@@ -90,9 +90,9 @@ def buat_grafik_base64(R_expr, C_expr, pi_expr, evaluasi_titik, optimum):
                         bbox=dict(boxstyle="round,pad=0.3", fc="#d1e7dd", ec="#198754", lw=1)
                     )
                 elif "MINIMAL" in item["kategori"]:
-                    ax.scatter([x_k], [pi_k], color='#dc3545', edgecolor='#000', s=90, zorder=5, marker='v')
+                    ax.scatter([x_k], [pi_k], color='#dc3545', edgecolor='#000', s=95, zorder=5, marker='v')
                     ax.annotate(
-                        f"Minimum:\nx={x_k:.1f}\nπ=Rp {format_rupiah(pi_k)}",
+                        f"Keuntungan Minimal:\nx={x_k:.1f} unit\nπ=Rp {format_rupiah(pi_k)}",
                         xy=(x_k, pi_k),
                         xytext=(x_k, pi_k - (abs(pi_k) * 0.18 if pi_k != 0 else 1000)),
                         arrowprops=dict(facecolor='red', shrink=0.08, width=1, headwidth=5),
@@ -101,26 +101,45 @@ def buat_grafik_base64(R_expr, C_expr, pi_expr, evaluasi_titik, optimum):
                         bbox=dict(boxstyle="round,pad=0.3", fc="#f8d7da", ec="#dc3545", lw=1)
                     )
 
-        ax.set_title('Kurva Kalkulus: Pendapatan, Biaya, dan Keuntungan', fontsize=12, fontweight='bold', pad=12)
+        ax.set_title('Kurva Kalkulus: Pendapatan, Biaya, dan Keuntungan Produksi', fontsize=12, fontweight='bold', pad=12)
         ax.set_xlabel('Jumlah Unit Produksi (x)', fontsize=10)
         ax.set_ylabel('Nilai Finansial (Rp)', fontsize=10)
-        ax.grid(True, linestyle='--', alpha=0.5)
+        ax.grid(True, linestyle='--', alpha=0.55)
         ax.legend(loc='best', frameon=True)
         fig.tight_layout()
 
-        # Simpan ke buffer memory dan encode ke base64
+        # 1. Simpan ke file fisik jika diminta
+        path_file = None
+        if simpan_file:
+            nama_file = "grafik_optimasi.png"
+            path_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), nama_file)
+            try:
+                fig.savefig(path_file, dpi=150)
+            except OSError:
+                # Jika file sedang dikunci oleh image viewer Windows, simpan dengan nama cadangan
+                import time
+                nama_alt = f"grafik_optimasi_{int(time.time())}.png"
+                path_alt = os.path.join(os.path.dirname(os.path.abspath(__file__)), nama_alt)
+                try:
+                    fig.savefig(path_alt, dpi=150)
+                    path_file = path_alt
+                except Exception:
+                    path_file = None
+
+        # 2. Simpan ke buffer memory dan encode ke base64 (untuk web)
         buf = io.BytesIO()
         fig.savefig(buf, format='png')
         buf.seek(0)
         img_base64 = base64.b64encode(buf.getvalue()).decode('utf-8')
         plt.close(fig)
-        return f"data:image/png;base64,{img_base64}"
+
+        return f"data:image/png;base64,{img_base64}", path_file
     except Exception as e:
-        print(f"[Peringatan Gambar]: Gagal generate grafik base64: {e}")
-        return None
+        print(f"[Peringatan Gambar]: Gagal memproses grafik: {e}")
+        return None, None
 
 
-def hitung_optimasi(p_input=None, C_input=None, buat_grafik=True) -> dict:
+def hitung_optimasi(p_input=None, C_input=None, buat_grafik=True, simpan_file_grafik=True) -> dict:
     """
     FUNGSI INTI DINAMIS (Web & Backend Ready):
     Menerima fungsi p(x) dan C(x) baik berupa string rumus (dari form web)
@@ -130,10 +149,11 @@ def hitung_optimasi(p_input=None, C_input=None, buat_grafik=True) -> dict:
     - p_input: str / sympy expr / None (jika None, memakai default dari fungsi.py)
     - C_input: str / sympy expr / None (jika None, memakai default dari fungsi.py)
     - buat_grafik: bool (apakah menghasilkan data & gambar base64 grafik)
+    - simpan_file_grafik: bool (apakah otomatis menyimpan file grafik_optimasi.png ke disk)
 
     Return:
     - dictionary berisi seluruh tahapan kalkulus, status, ordo, turunan pertama,
-      turunan kedua, titik kritis, kesimpulan optimal, dan visualisasi grafik.
+      turunan kedua, titik kritis, kesimpulan optimal, data grafik, dan path file grafik.
     """
     try:
         # Inisialisasi model dinamis
@@ -239,11 +259,14 @@ def hitung_optimasi(p_input=None, C_input=None, buat_grafik=True) -> dict:
                 "pi_val": pi_val,
             })
 
-        # 6. Data Titik Grafik untuk Frontend Web (Chart.js / Plotly)
+        # 6. Data Titik Grafik & File Gambar Fisik
         data_grafik = None
         grafik_base64 = None
+        path_file_grafik = None
         if buat_grafik and titik_maksimum:
-            grafik_base64 = buat_grafik_base64(R_expr, C_expr, pi_expr, evaluasi_titik, titik_maksimum)
+            grafik_base64, path_file_grafik = buat_dan_simpan_grafik(
+                R_expr, C_expr, pi_expr, evaluasi_titik, titik_maksimum, simpan_file=simpan_file_grafik
+            )
 
             x_max_plot = max(titik_maksimum["x"] * 1.8, 40)
             sample_x = np.linspace(0, x_max_plot, 60).tolist()
@@ -289,6 +312,7 @@ def hitung_optimasi(p_input=None, C_input=None, buat_grafik=True) -> dict:
             },
             "hasil_optimal": titik_maksimum,
             "grafik_base64": grafik_base64,
+            "path_file_grafik": path_file_grafik,
             "data_grafik": data_grafik,
         }
 
@@ -299,8 +323,8 @@ def hitung_optimasi(p_input=None, C_input=None, buat_grafik=True) -> dict:
         }
 
 
-def cetak_hasil_cli(hasil: dict):
-    """Menampilkan hasil optimasi ke terminal secara estetik dan rapi."""
+def cetak_hasil_cli(hasil: dict, buka_grafik_otomatis=True):
+    """Menampilkan hasil optimasi ke terminal dan otomatis membuka grafik gambar."""
     garis = "=" * 75
     print("\n" + garis)
     print("      HASIL ANALISIS OPTIMASI BIAYA & KEUNTUNGAN (KALKULUS DASAR)")
@@ -349,6 +373,20 @@ def cetak_hasil_cli(hasil: dict):
     else:
         print("Tidak ada titik kritis bernilai positif (x > 0) yang berstatus Keuntungan Maksimal.")
 
+    # Otomatis cetak/buka grafik hasil
+    path_grafik = hasil.get("path_file_grafik")
+    if path_grafik and os.path.exists(path_grafik):
+        print("\n" + "-" * 75)
+        print(f"[INFO GRAFIK]: Grafik kurva kalkulus otomatis disimpan ke:\n  -> {path_grafik}")
+        if buka_grafik_otomatis:
+            print("[INFO GRAFIK]: Membuka tampilan jendela grafik kurva...")
+            try:
+                # Membuka gambar di image viewer bawaan sistem OS
+                os.startfile(path_grafik)
+            except Exception:
+                pass
+        print("-" * 75)
+
 
 def main():
     """Menu CLI interaktif jika dijalankan dari terminal."""
@@ -357,39 +395,26 @@ def main():
         print("   ENGINE OPTIMASI KALKULUS BIAYA & KEUNTUNGAN (DINAMIS & WEB-READY)")
         print("=" * 75)
         print("Pilih Mode Penggunaan:")
-        print("  [1] Gunakan Fungsi Bawaan dari file fungsi.py")
-        print("  [2] Input Rumus Dinamis p(x) dan C(x)")
-        print("  [3] Jalankan Contoh Kasus Studi Kalkulus (Ordo 2 & Ordo 3)")
-        print("  [4] Keluar")
+        print("  [1] Gunakan Fungsi Bawaan dari file fungsi.py (Otomatis Cetak Grafik)")
+        print("  [2] Input Rumus Dinamis p(x) dan C(x) (Otomatis Cetak Grafik)")
+        print("  [3] Keluar")
         print("-" * 75)
 
-        pilihan = input("Pilih menu [1/2/3/4]: ").strip()
+        pilihan = input("Pilih menu [1/2/3]: ").strip()
 
         if pilihan == '1':
-            hasil = hitung_optimasi()
-            cetak_hasil_cli(hasil)
+            hasil = hitung_optimasi(simpan_file_grafik=True)
+            cetak_hasil_cli(hasil, buka_grafik_otomatis=True)
         elif pilihan == '2':
             p_in = input("Masukkan rumus harga per unit p(x) : ").strip()
             C_in = input("Masukkan rumus total biaya C(x)    : ").strip()
-            hasil = hitung_optimasi(p_in, C_in)
-            cetak_hasil_cli(hasil)
+            hasil = hitung_optimasi(p_in, C_in, simpan_file_grafik=True)
+            cetak_hasil_cli(hasil, buka_grafik_otomatis=True)
         elif pilihan == '3':
-            print("\nPilih Kasus Studi:")
-            for k, v in CONTOH_KASUS.items():
-                print(f"  [{k}] {v['nama']} -> p(x)={v['p_str']}, C(x)={v['C_str']}")
-            sub = input("Nomor kasus [1/2/3]: ").strip()
-            try:
-                sub_int = int(sub)
-                if sub_int in CONTOH_KASUS:
-                    p_in = CONTOH_KASUS[sub_int]["p_str"]
-                    C_in = CONTOH_KASUS[sub_int]["C_str"]
-                    hasil = hitung_optimasi(p_in, C_in)
-                    cetak_hasil_cli(hasil)
-            except ValueError:
-                print("Batal.")
-        elif pilihan == '4':
             print("\nTerima kasih!")
             break
+        else:
+            print("[Peringatan]: Pilihan tidak valid. Silakan pilih 1, 2, atau 3.")
 
 
 if __name__ == "__main__":
